@@ -132,6 +132,27 @@
       pointer-events: none;
     }
 
+    /* Audio toggle button */
+    .audio-btn {
+      position: absolute;
+      top: calc(var(--safe-top) + 18px);
+      right: 14px;
+      z-index: 60;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(11, 11, 16, 0.65);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .audio-btn:active { transform: scale(0.95); }
+
     /* Slides container lets clicks pass through to stage tap handler EXCEPT on active slide */
     .slides {
       position: relative;
@@ -213,8 +234,10 @@
       position: absolute;
       width: 82px;
       height: 82px;
+      object-fit: contain;
       cursor: grab;
       touch-action: none;
+      -webkit-user-drag: none;
       filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.58));
       will-change: transform;
     }
@@ -343,15 +366,18 @@
     .card-meta { font-size: 0.78rem; color: var(--text-muted); text-align: left; margin-top: 3px; pointer-events: none; }
 
     .stat-number {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 5.2rem;
-      font-weight: 600;
-      line-height: 0.95;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 4.35rem;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      padding-top: 0.08em;
       background: linear-gradient(135deg, #fff 20%, var(--accent-amber) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      margin: 12px 0 10px;
+      margin: 10px 0 10px;
     }
 
     .pill-stack {
@@ -381,19 +407,6 @@
       font-style: italic;
       font-size: 1.05rem;
       color: var(--accent-amber);
-    }
-
-    .intervention-note {
-      margin-top: 10px;
-      padding: 10px 14px;
-      border-left: 2px solid rgba(242, 196, 121, 0.7);
-      background: rgba(22, 46, 36, 0.45);
-      border-radius: 0 12px 12px 0;
-      font-size: 0.85rem;
-      line-height: 1.48;
-      color: rgba(246, 243, 238, 0.92);
-      max-width: 34ch;
-      text-align: left;
     }
 
     .btn {
@@ -450,32 +463,22 @@
     </svg>
 
     <div class="progress-bar" id="progressBar"></div>
-
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <defs>
-        <linearGradient id="chromeRim" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ff8cb4" />
-          <stop offset="35%" stop-color="#f2c479" />
-          <stop offset="68%" stop-color="#45d2df" />
-          <stop offset="100%" stop-color="#9c82ff" />
-        </linearGradient>
-      </defs>
-    </svg>
+    <button class="audio-btn" id="audioBtn" type="button" aria-pressed="false">Sound: Off</button>
+    <audio id="slideAudio" preload="metadata" playsinline></audio>
 
     <div class="slides" id="slides">
 
       <!-- SLIDE 1 -->
       <section class="slide active" data-motion="iris">
-        <div class="eyebrow anim">2026 Edition</div>
+        <div class="eyebrow anim">Your Year in Review</div>
         <h1 class="anim">Happy Birthday,<br /><em>Shravo</em></h1>
-        <p class="sub anim">A quiet recap of your year, our chaos, and one small thing waiting tomorrow.</p>
+        <p class="sub anim">A quiet recap of your year. With a little twist :P</p>
         <div class="card-scene anim">
           <div class="holo-card" data-tilt>
             <div class="card-media">
               <img src="images/cover-photo.jpg" alt="Cover memory" onerror="this.style.display='none';" />
-              <div class="img-placeholder"><span>images/cover-photo.jpg</span></div>
             </div>
-            <div class="card-caption">Side A — Opening Track</div>
+            <div class="card-caption">Side A: Opening Track</div>
             <div class="card-meta">Move cursor or drag for sheen</div>
           </div>
         </div>
@@ -486,8 +489,8 @@
       <section class="slide" data-motion="pulse">
         <div class="eyebrow anim">By The Numbers</div>
         <h2 class="anim">Another year of <em>us</em></h2>
-        <div class="stat-number anim" id="statCounter" data-target="365">0</div>
-        <p class="sub anim">days, plus roughly <strong>14,820</strong> shared clips we both pretended we'd watch later.</p>
+        <div class="stat-number anim" id="statCounter" data-target="1765">0</div>
+        <p class="sub anim">days that we have been together.</p>
       </section>
 
       <!-- SLIDE 3 -->
@@ -495,53 +498,37 @@
         <div class="eyebrow anim">Recurring Motifs</div>
         <h2 class="anim">Shravo's 2026 <em>Rotation</em></h2>
         <div class="pill-stack">
-          <div class="pill anim"><span>Late-Night Food Detours</span><span class="tag">i</span></div>
-          <div class="pill anim"><span>Unprovoked Laughing Fits</span><span class="tag">ii</span></div>
-          <div class="pill anim"><span>Private Vocabulary</span><span class="tag">iii</span></div>
-          <div class="pill anim"><span>Effortless Main-Character Energy</span><span class="tag">iv</span></div>
+          <div class="pill anim"><span>BAgel</span><span class="tag">i</span></div>
+          <div class="pill anim"><span>Dhononjoy Toliver</span><span class="tag">ii</span></div>
+          <div class="pill anim"><span>Late Night Krillion</span><span class="tag">iii</span></div>
+          <div class="pill anim"><span>Derpy Leo</span><span class="tag">iv</span></div>
         </div>
       </section>
 
       <!-- SLIDE 4: Threads-style movable charms -->
       <section class="slide" data-motion="iris">
         <div class="eyebrow anim">Your Starter Pack</div>
-        <h2 class="anim">Drag the <em>Charms</em></h2>
-        <p class="sub anim">They drift on their own—pull them around like Threads icons.</p>
+        <h2 class="anim">2026 <em>Charms</em></h2>
 
         <div class="motif-field" id="motifField">
-          <svg class="motif lg" data-motif style="left:9%; top:6%;" viewBox="0 0 100 100">
-            <path d="M36 58 Q50 22 72 18 Q62 42 68 62" fill="none" stroke="url(#chromeRim)" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="32" cy="70" r="17" fill="#14141b" stroke="url(#chromeRim)" stroke-width="4"/>
-            <circle cx="68" cy="73" r="16" fill="#14141b" stroke="url(#chromeRim)" stroke-width="4"/>
-          </svg>
-          <svg class="motif" data-motif style="left:58%; top:12%;" viewBox="0 0 100 100">
-            <circle cx="38" cy="38" r="16" fill="#14141b" stroke="url(#chromeRim)" stroke-width="4"/>
-            <circle cx="62" cy="38" r="16" fill="#14141b" stroke="url(#chromeRim)" stroke-width="4"/>
-            <circle cx="50" cy="58" r="16" fill="#14141b" stroke="url(#chromeRim)" stroke-width="4"/>
-            <path d="M50 68 Q54 84 64 90" fill="none" stroke="url(#chromeRim)" stroke-width="4" stroke-linecap="round"/>
-          </svg>
-          <svg class="motif" data-motif style="left:17%; top:55%;" viewBox="0 0 100 100">
-            <path d="M34 42 V28 A16 16 0 0 1 66 28 V42" fill="none" stroke="url(#chromeRim)" stroke-width="5"/>
-            <path d="M50 86 C22 68 18 46 34 38 C43 34 48 40 50 45 C52 40 57 34 66 38 C82 46 78 68 50 86 Z" fill="#14141b" stroke="url(#chromeRim)" stroke-width="4"/>
-          </svg>
-          <svg class="motif sm" data-motif style="left:66%; top:58%;" viewBox="0 0 100 100">
-            <path d="M50 10 L60 40 L90 50 L60 60 L50 90 L40 60 L10 50 L40 40 Z" fill="#14141b" stroke="url(#chromeRim)" stroke-width="4" stroke-linejoin="round"/>
-          </svg>
+          <img class="motif lg" data-motif src="images/leo.png" alt="Leo charm" style="left:9%; top:6%;" draggable="false" />
+          <img class="motif"    data-motif src="images/shravo.png" alt="Shravo charm" style="left:58%; top:12%;" draggable="false" />
+          <img class="motif"    data-motif src="images/alex.png" alt="Alex charm" style="left:17%; top:55%;" draggable="false" />
+          <img class="motif sm" data-motif src="images/ezmy.png" alt="Ezmy charm" style="left:66%; top:58%;" draggable="false" />
         </div>
       </section>
 
       <!-- SLIDE 5 -->
       <section class="slide" data-motion="scan">
-        <div class="eyebrow anim">Annual Ritual</div>
-        <h2 class="anim">The Pixel <em>Archive</em></h2>
+        <div class="eyebrow anim">Time Capsule</div>
+        <h2 class="anim"><em>5</em> Years Ago</h2>
         <div class="card-scene anim">
           <div class="holo-card" data-tilt>
             <div class="card-media pixelated">
-              <img src="images/pixel-art.png" alt="Pixel art gift" onerror="this.style.display='none';" />
-              <div class="img-placeholder"><span>images/pixel-art.png</span></div>
+              <img src="images/time.jpg" alt="Pixel art gift" onerror="this.style.display='none';" />
             </div>
-            <div class="card-caption">Edition MMXXVI — Foil Proof</div>
-            <div class="card-meta">Same tradition, softer light</div>
+            <div class="card-caption">Celebrating Us</div>
+            <div class="card-meta">Same us, 5 years back</div>
           </div>
         </div>
       </section>
@@ -550,35 +537,31 @@
       <section class="slide" data-motion="drift">
         <div class="eyebrow anim">Official Intervention</div>
         <h2 class="anim">December 25th <em>Reclaimed</em></h2>
-        <p class="sub anim">Shravo, you love Christmas, yet somehow you always end up skipping your own celebration.</p>
-        <div class="intervention-note anim">
-          <strong>Notice of Correction:</strong> Warm lights, no guilt, one belated holiday drink, and an evening that actually feels like winter showed up for you.
-        </div>
+        <p class="sub anim">You love Christmas, yet somehow you always end up missing it :((</p>
         <div class="card-scene anim">
           <div class="holo-card" data-tilt>
             <div class="card-media">
               <img src="images/christmas-vibe.jpg" alt="Christmas memory" onerror="this.style.display='none';" />
-              <div class="img-placeholder"><span>images/christmas-vibe.jpg</span></div>
             </div>
             <div class="card-caption">Belated Winter Interlude</div>
-            <div class="card-meta">Pixels stay boxy, mood goes pine</div>
+            <div class="card-meta">A little rough pixel art to reclaim your Christmas</div>
           </div>
         </div>
       </section>
 
       <!-- SLIDE 7 -->
       <section class="slide" data-motion="scan">
-        <div class="eyebrow anim">Part II — Tomorrow</div>
+        <div class="eyebrow anim">Part II: Teaser</div>
         <h2 class="anim">On Your <em>Desk</em></h2>
-        <p class="sub anim">Midnight is only the prologue. Tomorrow brings something tangible to hold onto through 2027.</p>
+        <p class="sub anim">Midnight is only the prologue. Soon you will have something tangible to hold onto through 2027.</p>
         <div class="card-scene anim">
           <div class="holo-card" data-tilt>
             <div class="card-media">
               <img src="images/gift-teaser.jpg" alt="Gift teaser" onerror="this.style.display='none';" />
               <div class="img-placeholder"><span>images/gift-teaser.jpg</span></div>
             </div>
-            <div class="card-caption">2027 Calendar Folio</div>
-            <div class="card-meta">Delivered in daylight</div>
+            <div class="card-caption">2027 ??</div>
+            <div class="card-meta">Delivered in ??</div>
           </div>
         </div>
       </section>
@@ -604,7 +587,80 @@
     const grainLayer = document.getElementById('grainLayer');
     const particlesEl = document.getElementById('particles');
     const hintEl = document.getElementById('hint');
+    const slideAudio = document.getElementById('slideAudio');
+    const audioBtn = document.getElementById('audioBtn');
+    
     let currentIndex = 0;
+
+    // Drop your tracks in an audio/ folder next to this HTML file
+    const TRACKS = [
+      'audio/1.mp3', // Slide 1
+      'audio/2.mp3', // Slide 2
+      'audio/3.mp3', // Slide 3
+      'audio/4.mp3', // Slide 4
+      'audio/5.mp3', // Slide 5
+      'audio/6.mp3', // Slide 6
+      'audio/7.mp3', // Slide 7
+      'audio/8.mp3'  // Slide 8
+    ];
+
+    const TARGET_VOLUME = 0.02; // global ceiling across all 8 tracks
+    let audioEnabled = false;
+    let audioToken = 0;
+
+    function syncAudioLabel() {
+      audioBtn.textContent = audioEnabled ? 'Sound: On' : 'Sound: Off';
+      audioBtn.setAttribute('aria-pressed', String(audioEnabled));
+    }
+
+    function playTrackForSlide(idx, forceRestart = false) {
+      const src = TRACKS[idx];
+      if (!src || !audioEnabled) return;
+
+      const token = ++audioToken;
+      const sameTrack = slideAudio.getAttribute('data-src') === src;
+
+      gsap.killTweensOf(slideAudio);
+
+      const startPlayback = () => {
+        if (token !== audioToken || !audioEnabled) return;
+        if (!sameTrack || forceRestart) {
+          slideAudio.src = src;
+          slideAudio.setAttribute('data-src', src);
+          slideAudio.currentTime = 0;
+        }
+        slideAudio.loop = true;
+        slideAudio.volume = 0;
+        slideAudio.play().then(() => {
+          if (token !== audioToken) return;
+          gsap.to(slideAudio, { volume: TARGET_VOLUME, duration: 0.45, ease: 'power2.out' });
+        }).catch(() => {});
+      };
+
+      if (slideAudio.src && !slideAudio.paused && slideAudio.volume > 0.01) {
+        gsap.to(slideAudio, {
+          volume: 0,
+          duration: 0.28,
+          ease: 'power2.in',
+          onComplete: startPlayback
+        });
+      } else {
+        startPlayback();
+      }
+    }
+
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioEnabled = !audioEnabled;
+      syncAudioLabel();
+      if (audioEnabled) {
+        playTrackForSlide(currentIndex, false);
+      } else {
+        audioToken++;
+        gsap.killTweensOf(slideAudio);
+        slideAudio.pause();
+      }
+    });
 
     // More colorful, still edge-framed (no heavy center blobs)
     const EDGE_THEMES = [
@@ -640,6 +696,10 @@
       track.innerHTML = '<div class="progress-fill"></div>';
       track.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (!audioEnabled) {
+          audioEnabled = true;
+          syncAudioLabel();
+        }
         goToSlide(idx, { replay: idx === 0 && currentIndex === slides.length - 1 });
       });
       progressBar.appendChild(track);
@@ -732,6 +792,7 @@
       edgeAura.style.background = EDGE_THEMES[currentIndex % EDGE_THEMES.length];
       updateProgress(currentIndex, prevIdx, replay);
       playSlideMotion(nextSlide, nextSlide.dataset.motion || 'drift');
+      playTrackForSlide(currentIndex, replay);
 
       if (nextIdx === 1) runCounter();
       hintEl.style.opacity = nextIdx === slides.length - 1 ? '0' : '1';
@@ -740,7 +801,9 @@
     // Explicit button listeners
     document.getElementById('startBtn').addEventListener('click', (e) => {
       e.stopPropagation();
-      goToSlide(1);
+      audioEnabled = true;
+      syncAudioLabel();
+      goToSlide(1, { replay: true });
     });
 
     document.getElementById('replayBtn').addEventListener('click', (e) => {
@@ -763,7 +826,12 @@
       const dx = e.clientX - stageDownPos.x;
       const dy = e.clientY - stageDownPos.y;
       stageDownPos = null;
-      if (Math.hypot(dx, dy) > 14) return; // was a drag/swipe, not a tap
+      if (Math.hypot(dx, dy) > 14) return;
+
+      if (!audioEnabled) {
+        audioEnabled = true;
+        syncAudioLabel();
+      }
 
       const rect = stage.getBoundingClientRect();
       const relX = (e.clientX - rect.left) / rect.width;
@@ -866,6 +934,7 @@
     });
 
     // Boot
+    syncAudioLabel();
     edgeAura.style.background = EDGE_THEMES[0];
     goToSlide(0, { replay: true });
   </script>
