@@ -450,7 +450,7 @@
       <!-- SLIDE 1: Cold Open -->
       <section class="slide active" data-theme="linear-gradient">
         <div class="eyebrow anim">2026 WRAPPED // EDITION</div>
-        <h1 class="anim">Happy Birthday,<br /><span style="color: var(--accent-1);">Shravo</span></h1>
+        <h1 class="anim">Happy Birthday,<br /><span style="color: var(--accent-1);">[Her Name]</span></h1>
         <p class="sub anim">A quick recap of your year, our chaos, and one tiny surprise waiting for tomorrow.</p>
 
         <div class="card-scene anim">
@@ -602,5 +602,161 @@
       const p = document.createElement('div');
       p.className = 'particle';
       const size = Math.random() * 4 + 3;
-      p.style.width = `${size}px`; p.style.height = `${size}px`;
-      p.style.left = `${Math.random() * 100}\%`; p.style.top = `${Math
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.top = `${Math.random() * 100}%`;
+      p.style.opacity = (Math.random() * 0.45 + 0.15).toFixed(2);
+      particlesEl.appendChild(p);
+
+      gsap.to(p, {
+        y: -40 - Math.random() * 50,
+        x: (Math.random() - 0.5) * 30,
+        opacity: 0.1,
+        duration: 4 + Math.random() * 5,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+        delay: Math.random() * 2
+      });
+    }
+
+    function updateProgress(idx) {
+      fills.forEach((fill, i) => {
+        if (i < idx) {
+          gsap.set(fill, { width: '100%' });
+        } else if (i === idx) {
+          gsap.fromTo(fill, { width: '0%' }, { width: '100%', duration: 0.5, ease: 'power2.out' });
+        } else {
+          gsap.set(fill, { width: '0%' });
+        }
+      });
+    }
+
+    function runCounter() {
+      const el = document.getElementById('statCounter');
+      if (!el) return;
+      const target = Number(el.dataset.target || 365);
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: target,
+        duration: 1.4,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = Math.floor(obj.val).toLocaleString();
+        }
+      });
+    }
+
+    function goToSlide(nextIdx) {
+      if (nextIdx < 0 || nextIdx >= slides.length) return;
+      const prevSlide = slides[currentIndex];
+      const nextSlide = slides[nextIdx];
+
+      if (prevSlide !== nextSlide) {
+        prevSlide.classList.remove('active');
+        nextSlide.classList.add('active');
+      }
+
+      currentIndex = nextIdx;
+      ambientBg.style.background = themes[currentIndex % themes.length];
+      updateProgress(currentIndex);
+
+      // GSAP staggered entrance
+      const animItems = nextSlide.querySelectorAll('.anim');
+      gsap.fromTo(
+        animItems,
+        { y: 26, opacity: 0, scale: 0.96 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.58,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform'
+        }
+      );
+
+      if (nextIdx === 1) runCounter();
+      hintEl.style.opacity = nextIdx === slides.length - 1 ? '0' : '1';
+    }
+
+    // Navigation bindings
+    document.getElementById('tapNext').addEventListener('click', () => {
+      if (currentIndex < slides.length - 1) goToSlide(currentIndex + 1);
+    });
+    document.getElementById('tapPrev').addEventListener('click', () => {
+      if (currentIndex > 0) goToSlide(currentIndex - 1);
+    });
+    document.getElementById('startBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      goToSlide(1);
+    });
+    document.getElementById('replayBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      goToSlide(0);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') goToSlide(currentIndex + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+    });
+
+    // Balatro-Style 3D Tilt + Holographic Sheen
+    document.querySelectorAll('[data-tilt]').forEach((card) => {
+      const maxTilt = 16; // degrees
+
+      const handleMove = (clientX, clientY) => {
+        const rect = card.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const px = x / rect.width;  // 0 to 1
+        const py = y / rect.height; // 0 to 1
+
+        const rotateY = (px - 0.5) * maxTilt * 2;
+        const rotateX = (0.5 - py) * maxTilt * 2;
+
+        card.style.setProperty('--gx', `${px * 100}%`);
+        card.style.setProperty('--gy', `${py * 100}%`);
+        card.style.setProperty('--holo-opacity', '1');
+
+        gsap.to(card, {
+          rotateX,
+          rotateY,
+          scale: 1.03,
+          duration: 0.18,
+          ease: 'power2.out',
+          overwrite: 'auto'
+        });
+      };
+
+      const resetCard = () => {
+        card.style.setProperty('--holo-opacity', '0');
+        gsap.to(card, {
+          rotateX: 0,
+          rotateY: 0,
+          scale: 1,
+          duration: 0.55,
+          ease: 'elastic.out(1, 0.5)',
+          overwrite: 'auto'
+        });
+      };
+
+      // Mouse support
+      card.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+      card.addEventListener('mouseleave', resetCard);
+
+      // Touch support (for iPhone)
+      card.addEventListener('touchmove', (e) => {
+        const touch = e.touches[0];
+        if (touch) handleMove(touch.clientX, touch.clientY);
+      }, { passive: true });
+      card.addEventListener('touchend', resetCard);
+    });
+
+    // Boot first slide
+    goToSlide(0);
+  </script>
+</body>
+</html>
